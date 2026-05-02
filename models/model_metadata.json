@@ -1,0 +1,50 @@
+{
+  "project": "EveFlux",
+  "version": "0.1.0",
+  "description": "A machine-learning engine to predict and estimate how your body processes the chemicals in your skincare \u2014 personalised to you.",
+  "features": [
+    "age",
+    "bmi",
+    "weight_kg",
+    "height_cm",
+    "hepatic_flow_modifier",
+    "skin_absorption_factor",
+    "MW",
+    "logP",
+    "HBD",
+    "HBA",
+    "TPSA",
+    "RotBonds",
+    "AromaticRings",
+    "RingCount",
+    "Kp_cm_h",
+    "absorbed_dose_mg_day",
+    "dose_per_kg_mg",
+    "Cmax_ng_ml",
+    "sex_enc",
+    "activity_enc",
+    "skin_enc",
+    "category_enc"
+  ],
+  "classifier": {
+    "type": "XGBoostClassifier",
+    "targets": [
+      "fast",
+      "moderate",
+      "slow"
+    ],
+    "test_accuracy": 1.0,
+    "cv_accuracy_mean": 1.0
+  },
+  "regressor": {
+    "type": "RandomForestRegressor",
+    "target": "half_life_hours",
+    "MAE_hours": 0.1,
+    "R2": 0.9996
+  },
+  "dataset": {
+    "n_records": 2745,
+    "n_compounds": 45,
+    "n_users": 500
+  }
+}
