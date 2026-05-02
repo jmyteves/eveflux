@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EveFlux — Understand what your skincare does inside you</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:#F7F3EE;color:#2C2420;font-family:'Jost',sans-serif;font-weight:300;min-height:100vh;}
+.root{max-width:1080px;margin:0 auto;padding:2.5rem 2rem 4rem;}
+
+/* HEADER */
+.header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:2.5rem;padding-bottom:1.5rem;border-bottom:1px solid #DDD5C8;}
+.logo{font-family:'Playfair Display',serif;font-size:3rem;font-weight:400;color:#2C2420;line-height:1;}
+.logo em{font-style:italic;color:#C98895;}
+.tagline{font-size:0.72rem;color:#AD8C74;letter-spacing:0.2em;text-transform:uppercase;margin-top:0.3rem;}
+.badge{font-size:0.65rem;padding:0.25rem 0.75rem;border:1px solid #C98895;border-radius:20px;color:#C98895;letter-spacing:0.1em;text-transform:uppercase;white-space:nowrap;}
+
+/* CARDS */
+.card{background:#FDFAF7;border:1px solid #EDE5DA;border-radius:16px;padding:1.4rem 1.6rem;}
+.lbl{font-size:0.62rem;letter-spacing:0.2em;text-transform:uppercase;color:#B5A396;font-weight:400;margin-bottom:0.6rem;display:block;}
+.serif{font-family:'Playfair Display',serif;font-weight:400;font-size:1.1rem;}
+
+/* TWO COL */
+.two-col{display:grid;grid-template-columns:190px 1fr;gap:1.25rem;margin-bottom:1.5rem;}
+
+/* PROFILE */
+.p-row{display:flex;justify-content:space-between;padding:0.32rem 0;font-size:0.8rem;border-bottom:1px solid #F0E8DE;}
+.p-row:last-child{border-bottom:none;}
+.p-key{color:#9E8E80;}
+
+/* PILLS */
+.pills{display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.25rem;}
+.pill{display:inline-flex;align-items:center;gap:0.3rem;padding:0.3rem 0.75rem;border-radius:20px;font-size:0.74rem;cursor:pointer;border:1px solid #E8DDD2;background:#FAF6F1;color:#5C4A3A;transition:all 0.18s;font-family:'Jost',sans-serif;}
+.pill:hover{border-color:#C4A882;background:#F5EFE7;}
+.pill.active{background:#2C2420;border-color:#2C2420;color:#F7F3EE;}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0;}
+
+/* STAT CARDS */
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem;}
+.s-card{background:#FDFAF7;border:1px solid #EDE5DA;border-radius:12px;padding:1.1rem 1.25rem;}
+.s-num{font-family:'Playfair Display',serif;font-size:1.75rem;color:#2C2420;line-height:1.1;}
+.s-unit{font-size:0.88rem;color:#9E8E80;}
+.s-sub{font-size:0.67rem;color:#C4B8AC;margin-top:0.15rem;}
+
+/* CONTROLS */
+.controls{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;flex-wrap:wrap;gap:0.75rem;}
+.ctrl-group{display:flex;gap:0.75rem;align-items:center;}
+.ctrl-lbl{font-size:0.62rem;color:#B5A396;letter-spacing:0.18em;text-transform:uppercase;}
+.tg{display:flex;border:1px solid #E8DDD2;border-radius:8px;overflow:hidden;background:#FAF6F1;}
+.tb{padding:0.42rem 1rem;font-size:0.74rem;cursor:pointer;border:none;background:transparent;color:#9E8E80;border-right:1px solid #E8DDD2;font-family:'Jost',sans-serif;transition:all 0.18s;}
+.tb:last-child{border-right:none;}
+.tb.on{background:#2C2420;color:#F7F3EE;}
+.clear-btn{padding:0.42rem 0.9rem;font-size:0.74rem;border:1px solid #E8DDD2;border-radius:8px;background:#FAF6F1;color:#9E8E80;cursor:pointer;font-family:'Jost',sans-serif;display:none;}
+
+/* CHARTS */
+.chart-card{background:#FDFAF7;border:1px solid #EDE5DA;border-radius:16px;padding:1.4rem 1.4rem 1rem;margin-bottom:1.25rem;}
+.chart-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem;}
+.chart-title{font-size:0.88rem;color:#2C2420;margin-top:0.2rem;}
+.chart-hint{font-size:0.68rem;color:#B5A396;max-width:220px;text-align:right;line-height:1.6;}
+.chart-wrap{position:relative;height:260px;}
+.bar-wrap{position:relative;height:230px;}
+
+/* BOTTOM GRID */
+.bottom-grid{display:grid;grid-template-columns:1.1fr 0.9fr;gap:1.25rem;margin-bottom:1.25rem;}
+
+/* DETAIL PANEL */
+.detail-scroll{overflow-y:auto;max-height:360px;}
+.d-row{display:flex;justify-content:space-between;padding:0.32rem 0;font-size:0.79rem;border-bottom:1px solid #F0E8DE;}
+.d-row:last-child{border-bottom:none;}
+.d-key{color:#9E8E80;}
+.note-box{font-size:0.74rem;color:#7A6A5A;line-height:1.65;padding:0.65rem 0.85rem;background:#F5EFE7;border-radius:8px;border:1px solid #EDE5DA;margin-bottom:0.9rem;}
+.ing-row{display:flex;align-items:center;gap:0.5rem;padding:0.5rem 0.4rem;border-radius:8px;cursor:pointer;border-bottom:1px solid #F0E8DE;font-size:0.8rem;transition:background 0.12s;}
+.ing-row:last-child{border-bottom:none;}
+.ing-row:hover{background:#F5EFE7;}
+.ing-row.sel{background:#EDE0D2;}
+
+/* INSIGHT */
+.insight{background:#F5EFEE;border:1px solid #DCCCC8;border-radius:12px;padding:1rem 1.4rem;font-size:0.82rem;color:#5C4A3A;line-height:1.7;margin-bottom:0;}
+.insight-label{font-weight:500;font-size:0.7rem;letter-spacing:0.14em;text-transform:uppercase;color:#C98895;display:block;margin-bottom:0.4rem;}
+.insight strong{color:#2C2420;font-weight:500;}
+
+/* CAT LEGEND */
+.cat-legend{display:flex;gap:1rem;flex-shrink:0;}
+.cat-item{display:flex;align-items:center;gap:0.3rem;font-size:0.66rem;color:#9E8E80;}
+
+/* DISC */
+.disc{font-size:0.65rem;color:#C4B8AC;text-align:center;margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid #E8DDD2;line-height:1.8;}
+
+@media(max-width:700px){
+  .two-col,.bottom-grid{grid-template-columns:1fr;}
+  .stat-grid{grid-template-columns:1fr 1fr;}
+  .header{flex-direction:column;align-items:flex-start;gap:0.75rem;}
+  .logo{font-size:2.2rem;}
+}
+</style>
+</head>
+<body>
+<div class="root">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div>
+      <div class="logo">Eve<em>Flux</em></div>
+      <div class="tagline">Understand what your skincare does inside you</div>
+    </div>
+    <div class="badge">v0.1.0 · Trained on Synthetic Dataset</div>
+  </header>
+
+  <!-- PROFILE + SERUM -->
+  <div class="two-col">
+    <div class="card">
+      <span class="lbl">Sample Profile</span>
+      <div class="p-row"><span class="p-key">Age</span><span>30 years</span></div>
+      <div class="p-row"><span class="p-key">Sex</span><span>Female</span></div>
+      <div class="p-row"><span class="p-key">Weight</span><span>65 kg</span></div>
+      <div class="p-row"><span class="p-key">Height</span><span>163 cm</span></div>
+      <div class="p-row"><span class="p-key">Skin</span><span>Normal</span></div>
+      <div class="p-row"><span class="p-key">Activity</span><span>Light</span></div>
+      <div class="p-row"><span class="p-key">Usage</span><span>Pea-size × 2/day</span></div>
+      <div class="p-row"><span class="p-key">Area</span><span>Face only</span></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem;">
+        <div>
+          <span class="lbl">Serum X — INCI Ingredients</span>
+          <div class="serif">10 compounds identified</div>
+          <div style="font-size:0.72rem;color:#B5A396;margin-top:0.2rem;">0.3 g per application · pea-sized · face only</div>
+        </div>
+        <div class="cat-legend" id="catLegend"></div>
+      </div>
+      <div class="pills" id="pillContainer"></div>
+      <div style="font-size:0.67rem;color:#C4B8AC;margin-top:0.8rem;">Select an ingredient to isolate it across all charts below</div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stat-grid">
+    <div class="s-card"><span class="lbl">Absorbed per day</span><div class="s-num" id="stat0">—</div><div class="s-sub">all ingredients combined</div></div>
+    <div class="s-card"><span class="lbl">Body load — end of window</span><div class="s-num" id="stat1">—</div><div class="s-sub" id="stat1sub">—</div></div>
+    <div class="s-card"><span class="lbl">Total excreted — window</span><div class="s-num" id="stat2">—</div><div class="s-sub">metabolised &amp; cleared</div></div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <div class="ctrl-group">
+      <span class="ctrl-lbl">Window</span>
+      <div class="tg">
+        <button class="tb" data-period="24h" onclick="setPeriod('24h')">24 hrs</button>
+        <button class="tb on" data-period="7d" onclick="setPeriod('7d')">1 week</button>
+        <button class="tb" data-period="90d" onclick="setPeriod('90d')">3 months</button>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <span class="ctrl-lbl">View</span>
+      <div class="tg">
+        <button class="tb on" data-mode="pct" onclick="setMode('pct')">% steady state</button>
+        <button class="tb" data-mode="abs" onclick="setMode('abs')">absolute (μg)</button>
+      </div>
+      <button class="clear-btn" id="clearBtn" onclick="clearSel()">✕ clear</button>
+    </div>
+  </div>
+
+  <!-- LINE CHART -->
+  <div class="chart-card">
+    <div class="chart-header">
+      <div>
+        <span class="lbl">Body Accumulation over Time</span>
+        <div class="chart-title" id="lineTitle">% of steady-state body load reached · Top 5 compounds</div>
+      </div>
+      <div class="chart-hint" id="lineHint">100% = plateau. Short half-lives level off in hours.</div>
+    </div>
+    <div class="chart-wrap"><canvas id="lineChart"></canvas></div>
+  </div>
+
+  <!-- BOTTOM GRID -->
+  <div class="bottom-grid">
+    <div class="chart-card" style="margin-bottom:0;">
+      <span class="lbl">Dermal Exposure Score</span>
+      <div style="font-size:0.72rem;color:#B5A396;margin-bottom:1rem;">Log-normalised relative absorption · higher = more reaches circulation</div>
+      <div class="bar-wrap"><canvas id="barChart"></canvas></div>
+    </div>
+    <div class="card detail-scroll" id="detailPanel"></div>
+  </div>
+
+  <!-- INSIGHT -->
+  <div class="insight">
+    <span class="insight-label" id="insightLabel">1-Week insight</span>
+    <span id="insightText"></span>
+  </div>
+
+  <div class="disc">
+    EveFlux v0.1.0 · Synthetic dataset · Potts-Guy permeability model · One-compartment pharmacokinetics · Du Bois BSA formula<br>
+    For educational and research purposes only · Not medical advice · All data is synthetically generated
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const CAT_COLOR = { active:"#C98895", humectant:"#80785A", preservative:"#AD8C74", fragrance:"#C98895" };
+const CHART_PAL = ["#C98895","#AD8C74","#80785A","#D4A89A","#9A8870","#E0A8B0","#706850","#C4907A"];
+
+const RAW = [
+  { id:"ret", name:"Retinol",         category:"active",       pct:0.001, logP: 5.68, hl_h:24.0, Kp:9.69e-5,  note:"Anti-aging vitamin A derivative. Stimulates cell turnover and collagen synthesis. EU-regulated concentration limits apply." },
+  { id:"lim", name:"Limonene",        category:"fragrance",    pct:0.001, logP: 4.57, hl_h: 3.0, Kp:1.30e-4,  note:"Citrus fragrance compound. On EU mandatory allergen disclosure list. Oxidises to skin sensitisers on air exposure — patch test recommended." },
+  { id:"sal", name:"Salicylic Acid",  category:"active",       pct:0.020, logP: 2.26, hl_h: 8.0, Kp:2.90e-6,  note:"Beta-hydroxy acid exfoliant. Keratolytic and anti-inflammatory. Penetrates lipid layers of pores effectively." },
+  { id:"nia", name:"Niacinamide",     category:"active",       pct:0.100, logP:-0.37, hl_h: 8.0, Kp:4.93e-8,  note:"Vitamin B3. Brightening, pore-minimising, barrier-repairing. Water-soluble — minimal systemic absorption." },
+  { id:"mep", name:"Methylparaben",   category:"preservative", pct:0.002, logP: 1.96, hl_h: 4.0, Kp:1.46e-6,  note:"Antimicrobial preservative. Rapidly hydrolysed and renally excreted. Weak oestrogenic activity is debated in the literature." },
+  { id:"caf", name:"Caffeine",        category:"active",       pct:0.030, logP:-0.07, hl_h: 6.0, Kp:2.92e-8,  note:"Methylxanthine. Vasoconstrictive, depuffing, antioxidant. Very low dermal penetration due to low logP." },
+  { id:"asc", name:"Ascorbic Acid",   category:"active",       pct:0.150, logP:-1.85, hl_h: 2.5, Kp:2.05e-9,  note:"Vitamin C. Potent antioxidant and collagen cofactor. Highly unstable in formulation. Minimal skin penetration." },
+  { id:"gly", name:"Glycerin",        category:"humectant",    pct:0.050, logP:-1.76, hl_h: 3.0, Kp:7.76e-9,  note:"Polyol humectant. Draws moisture from dermis and environment. Rapidly cleared renally if any is absorbed." },
+  { id:"pan", name:"Panthenol",       category:"humectant",    pct:0.020, logP:-1.08, hl_h: 3.0, Kp:2.60e-9,  note:"Pro-vitamin B5. Converts to pantothenic acid in skin. Soothing, wound-healing, hydrating." },
+  { id:"hya", name:"Hyaluronic Acid", category:"humectant",    pct:0.010, logP:-4.00, hl_h:48.0, Kp:1.00e-12, note:"High-MW polysaccharide. Forms moisture reservoir on skin surface. Negligible systemic penetration." },
+];
+
+const COMPOUNDS = RAW.map(c => {
+  const absorbed = c.Kp * c.pct * 4800 * 1000;
+  const kd       = Math.log(2) / (c.hl_h / 24);
+  const ss       = absorbed / kd;
+  return { ...c, absorbed, kd, ss };
+});
+
+const MAX_ABS = Math.max(...COMPOUNDS.map(c => c.absorbed));
+const TOP5    = [...COMPOUNDS].sort((a,b) => b.ss - a.ss).slice(0,5);
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function fmtUg(v) {
+  if (!v || v <= 0 || isNaN(v)) return "0";
+  if (v >= 100)    return v.toFixed(1)  + " μg";
+  if (v >= 1)      return v.toFixed(3)  + " μg";
+  if (v >= 0.001)  return v.toFixed(4)  + " μg";
+  if (v >= 1e-6)   return (v*1000).toFixed(3) + " ng";
+  return "< 1 pg";
+}
+function fmtSplit(v) { const p = fmtUg(v).split(" "); return { num: p[0], unit: p[1]||"" }; }
+function metLabel(hl){ return hl<=4?"Fast":hl<=12?"Moderate":"Slow"; }
+function metColor(hl){ return hl<=4?"#8BA898":hl<=12?"#A0856A":"#B8976A"; }
+function expScore(c) {
+  const lv = Math.log10(Math.max(c.absorbed, 1e-12));
+  const lm = Math.log10(Math.max(MAX_ABS, 1e-12));
+  return Math.max(0, Math.min(100, ((lv+12)/(lm+12))*100));
+}
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let period    = "7d";
+let chartMode = "pct";
+let selId     = null;
+let lineChart = null;
+let barChart  = null;
+
+// ── SERIES BUILDER ────────────────────────────────────────────────────────────
+function buildSeries(p) {
+  let pts;
+  if      (p === "24h") pts = Array.from({length:25},  (_,i) => i);          // every hour, 24pts
+  else if (p === "7d")  pts = Array.from({length:29},  (_,i) => i*0.25);     // every 6h, 7 days
+  else                  pts = Array.from({length:91},  (_,i) => i);           // daily, 90 days
+  const labels = p==="24h" ? pts.map(t=>`${t}h`) :
+                 p==="7d"  ? pts.map(t=>`Day ${t.toFixed(1)}`) :
+                              pts.map(t=>`Day ${t}`);
+  const tDays = p==="24h" ? pts.map(t=>t/24) :
+                p==="7d"  ? pts.map(t=>t) :
+                             pts.map(t=>t);
+  return { labels, tDays };
+}
+
+// ── CHART.JS CONFIG HELPERS ───────────────────────────────────────────────────
+const GRID_COLOR = "#EDE5DA";
+const TICK_COLOR = "#C4B8AC";
+function baseLineOpts(yLabel) {
+  return {
+    responsive:true, maintainAspectRatio:false, animation:{duration:400},
+    plugins:{ legend:{ labels:{ color:"#9E8E80", font:{family:"'Jost',sans-serif",size:11}, boxWidth:12 } } },
+    scales:{
+      x:{ grid:{color:GRID_COLOR}, ticks:{color:TICK_COLOR, font:{size:9.5}, maxTicksLimit:8} },
+      y:{ grid:{color:GRID_COLOR}, ticks:{color:TICK_COLOR, font:{size:9.5}, callback: v => yLabel==="pct"?v.toFixed(0)+"%":fmtUg(v) },
+          ...(yLabel==="pct"?{min:0,max:100}:{}) }
+    }
+  };
+}
+
+// ── RENDER LINE CHART ─────────────────────────────────────────────────────────
+function renderLineChart() {
+  const { labels, tDays } = buildSeries(period);
+  const cpds = selId ? COMPOUNDS.filter(c=>c.id===selId) : TOP5;
+
+  const datasets = cpds.map((c,i) => ({
+    label: c.name,
+    data: tDays.map(t => {
+      const val = (1 - Math.exp(-c.kd * t));
+      return chartMode==="pct" ? val*100 : c.ss*val;
+    }),
+    borderColor: CHART_PAL[i % CHART_PAL.length],
+    backgroundColor: "transparent",
+    borderWidth: selId ? 2 : 1.6,
+    pointRadius: 0,
+    tension: 0.4,
+  }));
+
+  if (lineChart) lineChart.destroy();
+  const ctx = document.getElementById("lineChart").getContext("2d");
+  lineChart = new Chart(ctx, {
+    type: "line",
+    data: { labels, datasets },
+    options: baseLineOpts(chartMode),
+  });
+
+  // update header text
+  document.getElementById("lineTitle").textContent =
+    (chartMode==="pct" ? "% of steady-state body load reached" : "Absolute body load (μg)") +
+    (selId ? " · " + COMPOUNDS.find(c=>c.id===selId).name : " · Top 5 compounds by body load");
+  document.getElementById("lineHint").textContent =
+    chartMode==="pct" ? "100% = plateau. Short half-lives level off in hours." : "Retinol dominates: high logP + 24h half-life.";
+}
+
+// ── RENDER BAR CHART ──────────────────────────────────────────────────────────
+function renderBarChart() {
+  const sorted = [...COMPOUNDS].sort((a,b) => b.absorbed - a.absorbed);
+  const labels = sorted.map(c => c.name.length>13 ? c.name.slice(0,12)+"…" : c.name);
+  const scores = sorted.map(c => Math.round(expScore(c)));
+  const colors = sorted.map(c => CAT_COLOR[c.category] || "#A0856A");
+
+  if (barChart) barChart.destroy();
+  const ctx = document.getElementById("barChart").getContext("2d");
+  barChart = new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels,
+      datasets: [{
+        data: scores,
+        backgroundColor: colors.map(c => c + "DD"),
+        borderRadius: 5,
+        barThickness: 16,
+      }]
+    },
+    options: {
+      indexAxis: "y",
+      responsive: true, maintainAspectRatio: false, animation:{duration:300},
+      plugins:{ legend:{display:false},
+        tooltip:{
+          callbacks:{
+            label: ctx => {
+              const c = sorted[ctx.dataIndex];
+              return ` ${ctx.raw}/100 · ${fmtUg(c.absorbed)}/day`;
+            }
+          },
+          backgroundColor:"#FDFAF7", titleColor:"#9E8E80", bodyColor:"#2C2420",
+          borderColor:"#EDE5DA", borderWidth:1,
+        }
+      },
+      scales:{
+        x:{ min:0, max:100, grid:{color:GRID_COLOR}, ticks:{color:TICK_COLOR, font:{size:9}} },
+        y:{ grid:{display:false}, ticks:{color:"#5C4A3A", font:{size:10}} }
+      }
+    }
+  });
+}
+
+// ── RENDER STATS ──────────────────────────────────────────────────────────────
+function renderStats() {
+  const t = period==="24h"?1:period==="7d"?7:90;
+  const { labels, tDays } = buildSeries(period);
+  const lastT = tDays[tDays.length-1];
+
+  const totalAbs  = COMPOUNDS.reduce((s,c) => s + c.absorbed * t, 0);
+  const totalBody = COMPOUNDS.reduce((s,c) => s + c.ss*(1-Math.exp(-c.kd*lastT)), 0);
+  const totalExc  = Math.max(0, totalAbs - totalBody);
+
+  const a = fmtSplit(COMPOUNDS.reduce((s,c)=>s+c.absorbed,0));
+  document.getElementById("stat0").innerHTML = a.num + '<span class="s-unit"> '+a.unit+'</span>';
+
+  const b = fmtSplit(totalBody);
+  document.getElementById("stat1").innerHTML = b.num + '<span class="s-unit"> '+b.unit+'</span>';
+  document.getElementById("stat1sub").textContent = period==="24h"?"after 24 hours":period==="7d"?"after 7 days":"after 90 days";
+
+  const e = fmtSplit(totalExc);
+  document.getElementById("stat2").innerHTML = e.num + '<span class="s-unit"> '+e.unit+'</span>';
+}
+
+// ── RENDER DETAIL PANEL ───────────────────────────────────────────────────────
+function renderDetail() {
+  const panel = document.getElementById("detailPanel");
+  const { tDays } = buildSeries(period);
+  const lastT = tDays[tDays.length-1];
+  const t = period==="24h"?1:period==="7d"?7:90;
+
+  if (selId) {
+    const c = COMPOUNDS.find(x => x.id===selId);
+    const bodyNow = c.ss*(1-Math.exp(-c.kd*lastT));
+    const pctSS   = (1-Math.exp(-c.kd*lastT))*100;
+    panel.innerHTML = `
+      <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.7rem;">
+        <div class="dot" style="background:${CAT_COLOR[c.category]};width:9px;height:9px;"></div>
+        <div class="serif">${c.name}</div>
+        <span style="font-size:0.65rem;color:${CAT_COLOR[c.category]};margin-left:auto;text-transform:uppercase;letter-spacing:0.1em;">${c.category}</span>
+      </div>
+      <div class="note-box">${c.note}</div>
+      ${[
+        ["Formula %",         (c.pct*100).toFixed(2)+"%"],
+        ["logP",              c.logP.toFixed(2)],
+        ["Half-life",         c.hl_h+"h"],
+        ["Metabolic class",   metLabel(c.hl_h)],
+        ["Skin permeability", c.Kp.toExponential(2)+" cm/h"],
+        ["Absorbed / day",    fmtUg(c.absorbed)],
+        ["Steady-state load", fmtUg(c.ss)],
+        ["Body load now",     fmtUg(bodyNow)],
+        ["% SS reached",      pctSS.toFixed(1)+"%"],
+        ["Total absorbed",    fmtUg(c.absorbed*t)],
+      ].map(([k,v]) => `<div class="d-row"><span class="d-key">${k}</span><span>${v}</span></div>`).join("")}
+    `;
+  } else {
+    const sorted = [...COMPOUNDS].sort((a,b) => b.ss-a.ss);
+    panel.innerHTML = `
+      <span class="lbl">All Ingredients</span>
+      <div style="font-size:0.7rem;color:#C4B8AC;margin-bottom:0.7rem;">Click any row to see full profile</div>
+      ${sorted.map(c => `
+        <div class="ing-row" onclick="toggleSel('${c.id}')" data-id="${c.id}">
+          <div class="dot" style="background:${CAT_COLOR[c.category]};"></div>
+          <span style="flex:1;">${c.name}</span>
+          <span style="color:#9E8E80;font-size:0.72rem;min-width:72px;text-align:right;">${fmtUg(c.absorbed)}/day</span>
+          <span style="color:${metColor(c.hl_h)};font-size:0.7rem;min-width:52px;text-align:right;">${metLabel(c.hl_h)}</span>
+        </div>
+      `).join("")}
+    `;
+  }
+}
+
+// ── RENDER INSIGHT ────────────────────────────────────────────────────────────
+function renderInsight() {
+  const t = period==="24h"?1:period==="7d"?7:90;
+  const { tDays } = buildSeries(period);
+  const lastT = tDays[tDays.length-1];
+  const totalAbs  = COMPOUNDS.reduce((s,c)=>s+c.absorbed*t,0);
+  const retSS = COMPOUNDS.find(c=>c.id==="ret").ss;
+
+  const labels = { "24h":"24-Hour insight", "7d":"1-Week insight", "90d":"3-Month insight" };
+  document.getElementById("insightLabel").textContent = labels[period];
+
+  const texts = {
+    "24h": `On your first day of use, <strong>Limonene and Retinol</strong> absorb the most — both have high logP values that favour crossing the skin lipid barrier. Fast metabolisers like Glycerin and Panthenol clear by evening. Retinol is only ~50% cleared at bedtime and begins to accumulate.`,
+    "7d":  `By day 7, <strong>Retinol has reached ~99% of its steady-state body load</strong> — roughly ${fmtUg(retSS)} present in your system. Short half-life compounds like Glycerin plateau within hours and stay constant. Your total weekly absorbed load is <strong>${fmtUg(totalAbs)}</strong> — nanogram-to-microgram scale, exactly as cosmetics are designed to behave.`,
+    "90d": `At 3 months, every compound has reached steady state — daily absorption equals daily clearance. Total absorbed over 90 days: <strong>${fmtUg(totalAbs)}</strong>. These amounts remain at <strong>nanogram-to-low-microgram scale</strong>, consistent with how cosmetics are formulated to stay in skin rather than enter systemic circulation.`,
+  };
+  document.getElementById("insightText").innerHTML = texts[period];
+}
+
+// ── PILL + LEGEND BUILDER ─────────────────────────────────────────────────────
+function buildPills() {
+  const container = document.getElementById("pillContainer");
+  container.innerHTML = COMPOUNDS.map(c => `
+    <button class="pill${selId===c.id?" active":""}" onclick="toggleSel('${c.id}')" data-id="${c.id}">
+      <div class="dot" style="background:${selId===c.id?"#F7F3EE":CAT_COLOR[c.category]};"></div>
+      ${c.name}
+      <span style="opacity:0.5;font-size:0.67rem;">${(c.pct*100).toFixed(1)}%</span>
+    </button>
+  `).join("");
+
+  // cat legend
+  const legend = document.getElementById("catLegend");
+  legend.innerHTML = Object.entries(CAT_COLOR).map(([cat,col]) => `
+    <div class="cat-item"><div class="dot" style="background:${col};"></div>${cat}</div>
+  `).join("");
+}
+
+// ── STATE CONTROLLERS ─────────────────────────────────────────────────────────
+function setPeriod(p) {
+  period = p;
+  document.querySelectorAll("[data-period]").forEach(b => b.classList.toggle("on", b.dataset.period===p));
+  renderAll();
+}
+function setMode(m) {
+  chartMode = m;
+  document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("on", b.dataset.mode===m));
+  renderLineChart();
+}
+function toggleSel(id) {
+  selId = selId===id ? null : id;
+  document.getElementById("clearBtn").style.display = selId ? "block" : "none";
+  buildPills();
+  renderLineChart();
+  renderDetail();
+}
+function clearSel() { toggleSel(selId); }
+
+function renderAll() {
+  renderStats();
+  renderLineChart();
+  renderDetail();
+  renderInsight();
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+buildPills();
+renderBarChart();
+renderAll();
+</script>
+</body>
+</html>
