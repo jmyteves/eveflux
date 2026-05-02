@@ -1,6 +1,6 @@
 # EveFlux 🌿
 
-> **A machine-learning engine to predict and estimate how your body processes the chemicals in your skincare — personalised to you.**
+> **A machine-learning engine to predict and estimate how your body processes the chemicals in your skincare — personalised to you.** 🌐 **Live demo:** https://jmyteves.github.io/eveflux/
 
 
 ![version](https://img.shields.io/badge/version-0.1.0-C98895)
@@ -19,7 +19,6 @@ EveFlux models the **dermal absorption and systemic metabolism** of cosmetic ing
 
 It combines established pharmacokinetic principles (Potts-Guy permeability, one-compartment modelling, Du Bois BSA) with machine learning to classify metabolic rate and predict compound half-life.
 
-🌐 **Live demo:** https://jmyteves.github.io/eveflux/
 
 ---
 
