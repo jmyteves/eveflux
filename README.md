@@ -147,5 +147,5 @@ EveFlux is a research prototype built on a synthetic dataset. It is not validate
 ## Author
 
 **Dr. Joji Marie Teves**
-Postdoctoral Researcher · IDIBELL, Barcelona
-Epigenomics · Endometrial Biology · Bioinformatics
+Postdoctoral Researcher · IDIBELL, Barcelona · reNEW, Copenhagen ·
+Stem Cells · Endometrial Biology · Biological Data Science
